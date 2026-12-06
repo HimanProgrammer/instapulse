@@ -57,8 +57,9 @@ header.top{background:#241a3a;color:#fff;border:0;padding:10px 20px}header.top s
 #cal .d.today{border-color:var(--acc)}#cal .d .n{font-weight:700;color:var(--mut)}#cal .ev{background:#7048e8;color:#fff;border-radius:4px;padding:1px 4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cal .ev.ok{background:#2f9e44}#cal .ev.bad{background:#e03131}#cal .h{font-size:11px;text-align:center;color:var(--mut)}
 .cm{border-bottom:1px solid var(--line);padding:8px 0}.cm .r{margin-left:18px;color:var(--mut)}
+footer.legal{text-align:center;padding:4px 20px 18px}footer.legal a{color:var(--mut)}
 #printHead{display:none}
-@media print{header.top,.side,aside,.subtabs,.tabs,#dueBar,.view:not(#vAnalytics){display:none!important}.shell,main{display:block}
+@media print{footer.legal,header.top,.side,aside,.subtabs,.tabs,#dueBar,.view:not(#vAnalytics){display:none!important}.shell,main{display:block}
  .sub{display:block!important}#printHead{display:block;margin-bottom:12px}.card{break-inside:avoid}body{background:#fff}}
 </style>
 </head>
@@ -136,6 +137,7 @@ header.top{background:#241a3a;color:#fff;border:0;padding:10px 20px}header.top s
  <div class="card" style="margin-top:16px"><h3>🔗 Connect platforms for auto-posting</h3>
   <div class="row" style="flex-wrap:wrap"><button onclick="location.href='/api/auth/login'">📸 Instagram</button><button onclick="location.href='/api/oauth?p=facebook'">📘 Facebook Pages</button>
   <button onclick="location.href='/api/oauth?p=google'">▶️ YouTube</button><button onclick="location.href='/api/oauth?p=linkedin'">💼 LinkedIn</button><button onclick="location.href='/api/oauth?p=tiktok'">🎵 TikTok</button></div>
+  <div class="small" style="margin-top:8px">By connecting an account you agree to the <a href="/terms/">Terms of Service</a> and <a href="/privacy/">Privacy Policy</a>.</div>
   <div class="small" id="connNote" style="margin-top:6px">Connected accounts appear in “Choose accounts” and post automatically at the scheduled time.</div></div>
  <div class="card" id="calCard" style="margin-top:16px"></div>
  <div class="view" id="vInbox" hidden>
@@ -185,6 +187,7 @@ header.top{background:#241a3a;color:#fff;border:0;padding:10px 20px}header.top s
 </aside>
 </main>
 </div>
+<footer class="legal small"><a href="/privacy/">Privacy Policy</a> · <a href="/terms/">Terms of Service</a> · <a href="/data-deletion/">Data deletion</a></footer>
 <script>
 const METRICS={followers:'Followers',reach:'Reach',impressions:'Impressions',engagement:'Engagement',profileViews:'Profile views'};
 let daily=[],posts=[],metric='followers',charts={},history=[];
@@ -334,7 +337,7 @@ const igAccs=()=>accs.filter(a=>a.pf==='Instagram');
 function drawSide(){const ig=igAccs();
  side.innerHTML=PF.map(([n,i])=>`<button data-p="${n}" class="${n===curPf&&!(n==='Instagram'&&ig.length)?'on':''}">${i} ${n}</button>`+(n==='Instagram'?
   (ig.length?ig:[{id:'demo',name:'Demo account'}]).map(a=>`<button class="sub-acc ${curPf==='Instagram'&&curAcc===a.id?'on':''}" data-a="${a.id}">↳ ${esc(a.name)}${a.id!=='demo'?` <span class="x" data-del="${a.id}">✕</span>`:''}</button>`).join('')+
-  `<button class="sub-acc add" data-login="1">🔐 Login with Instagram</button><button class="sub-acc add" data-add="1">＋ Add manually (CSV)</button>`:'')).join('')}
+  `<button class="sub-acc add" data-login="1">🔐 Login with Instagram</button><button class="sub-acc add" data-add="1">＋ Add manually (CSV)</button><div class="small" style="padding:4px 10px">By logging in you agree to the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy Policy</a>.</div>`:'')).join('')}
 function addIg(){const n=(prompt('Instagram handle (e.g. @mybrand):')||'').trim();if(!n)return;const id='ig'+Date.now();accs.push({id,pf:'Instagram',name:n.startsWith('@')?n:'@'+n});saveP();switchAcc(id)}
 function delIg(id){const a=accs.find(x=>x.id===id);if(!confirm(`Remove ${a.name} and its data from InstaPulse?`))return;accs=accs.filter(x=>x.id!==id);try{localStorage.removeItem('ip_data_'+id)}catch{}saveP();
  if(curAcc===id)switchAcc(igAccs()[0]?.id||'demo');else drawSide()}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy Policy · ReelPulse</title>
+<meta name="description" content="How ReelPulse collects, uses, stores and deletes data, including data from Instagram and other connected platforms.">
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/">◉◉ Reel<span>Pulse</span></a>
+  <nav><a class="on" href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/data-deletion/">Data deletion</a></nav>
+</header>
+<main><article>
+<h1>Privacy Policy</h1>
+<div class="updated">Last updated: 6 December 2026</div>
+
+<p>ReelPulse (formerly InstaPulse) is an analytics, planning and publishing tool for Instagram Business and Creator accounts, with optional connections to Facebook Pages, YouTube, LinkedIn and TikTok. ReelPulse is operated by <mark class="fill">[OPERATOR LEGAL NAME]</mark> ("we", "us"). This policy explains what data ReelPulse handles, where it is kept, who it is shared with, and how you can delete it.</p>
+
+<div class="note"><b>In short:</b> ReelPulse has no user accounts or passwords of its own. Your platform access tokens and your analytics are kept in your own browser. We only store data on our servers when you schedule a post to go out while your browser is closed, or when you upload a media file to post. We never sell your data and never use it for advertising.</div>
+
+<h2>1. Data we access from Instagram and other platforms</h2>
+<p>When you log in with Instagram (or connect another platform), you choose which permissions to grant. With your permission ReelPulse reads:</p>
+<ul>
+<li><b>Profile:</b> Instagram user ID, username, follower count, media count and profile picture URL.</li>
+<li><b>Account insights:</b> daily reach and new followers for the last 30 days.</li>
+<li><b>Posts and Reels:</b> for your most recent posts (up to 40), the media ID, caption, media type, time posted, permalink, like and comment counts, and insights (reach, views, saves, shares, total interactions).</li>
+<li><b>Comments:</b> comments and replies on your recent posts (text, commenter username, time, hidden status), shown in the Inbox when you open it.</li>
+<li><b>Direct messages:</b> your recent Instagram conversations (up to 20 conversations, the last 15 messages each, with participant IDs and usernames), shown in the Inbox when you open it.</li>
+<li><b>Facebook Pages</b> (if you connect Facebook): the Pages you manage, their Page access tokens and the Instagram Business account linked to each Page.</li>
+<li><b>Research</b> (if you connect Facebook): public top and recent posts for hashtags you search, and public profile and post statistics of other Business or Creator accounts you look up (via Instagram Business Discovery).</li>
+<li><b>YouTube, LinkedIn, TikTok</b> (if you connect them): your channel or profile name and ID, so you can see which account is connected.</li>
+</ul>
+
+<h3>Permissions we request and why</h3>
+<div class="tw"><table>
+<tr><th>Permission</th><th>What ReelPulse uses it for</th></tr>
+<tr><td><code>instagram_business_basic</code></td><td>Identify your account and show your profile, posts and follower count.</td></tr>
+<tr><td><code>instagram_business_manage_insights</code></td><td>Show reach, follower growth, views, saves and shares on your dashboard and reports.</td></tr>
+<tr><td><code>instagram_business_content_publish</code></td><td>Publish the Posts, Reels, Trial Reels and Stories you create or schedule in the Planner.</td></tr>
+<tr><td><code>instagram_business_manage_comments</code></td><td>List comments on your posts in the Inbox, and reply to, hide or unhide a comment when you click to do so.</td></tr>
+<tr><td><code>instagram_business_manage_messages</code></td><td>List your Instagram conversations in the Inbox and send a reply when you click Send. ReelPulse never sends messages automatically.</td></tr>
+<tr><td><code>pages_show_list</code>, <code>business_management</code></td><td>List the Facebook Pages you manage and find the Instagram account linked to each.</td></tr>
+<tr><td><code>pages_read_engagement</code>, <code>pages_manage_posts</code></td><td>Publish posts you create to the Facebook Pages you choose.</td></tr>
+<tr><td><code>instagram_basic</code>, <code>instagram_manage_insights</code>, Instagram Public Content Access</td><td>Hashtag research and competitor lookups in the Research tab, using public content only.</td></tr>
+</table></div>
+
+<h2>2. Data you give us directly</h2>
+<ul>
+<li><b>Posts you plan:</b> captions, media URLs, post type, chosen accounts and scheduled times entered in the Planner.</li>
+<li><b>Media you upload:</b> images and videos you upload so a platform can fetch them for publishing.</li>
+<li><b>Files you import:</b> CSV or JSON analytics files you import. These are read in your browser and are not uploaded to us.</li>
+<li><b>Your Anthropic (Claude) API key</b>, if you choose to use the AI features (see section 5).</li>
+</ul>
+
+<h2>3. Where your data is kept</h2>
+<h3>In your browser (most data)</h3>
+<p>ReelPulse stores the following in your browser's local storage on your device: your Instagram, Facebook Page, YouTube, LinkedIn and TikTok access tokens (and refresh tokens), the account names you connected, cached analytics (profile, daily insights and recent posts), your Planner queue, and your Anthropic API key. We cannot see this data. It stays until you remove the account in ReelPulse, clear your browser's site data, or the tokens expire (Instagram and Facebook tokens last about 60 days).</p>
+
+<h3>Passing through our servers</h3>
+<p>To call the platforms' APIs, your browser sends your access token to ReelPulse's server functions (hosted on Vercel) with each request. The functions use it to call Instagram, Facebook, YouTube, LinkedIn or TikTok and return the result to your browser. They do not save your token or the data they return. When you publish to YouTube or TikTok, the function downloads your media file from its URL and uploads it to that platform. Our hosting provider keeps standard request logs (such as IP address, time and the address requested) for operating and securing the service.</p>
+
+<h3>Stored on our servers</h3>
+<ul>
+<li><b>Scheduled Instagram posts.</b> When you schedule an Instagram post so it publishes while your browser is closed, we store in a database (Supabase, Mumbai region): your Instagram user ID, your Instagram access token, the post type, media URL, caption, scheduled time, and the publishing status, Instagram container ID, permalink or error. The database is not publicly readable; only our scheduling function can read it. We use the token only to publish the posts you scheduled.</li>
+<li><b>Uploaded media.</b> Files you upload for publishing are stored in Vercel Blob storage at a hard-to-guess public URL, because Instagram and other platforms can only publish media they can fetch from a public URL.</li>
+<li><b>MCP connector (optional, deployment owner only).</b> If the owner of a ReelPulse deployment sets up the Claude MCP connector for their own accounts, the tokens they copy are stored in that deployment's private server settings.</li>
+</ul>
+
+<h2>4. How we use data</h2>
+<p>We use the data above only to provide the features you use: showing your analytics, building reports, publishing and scheduling your posts, showing and replying to comments and messages when you ask, and research you run. We do not sell your data, we do not use it for advertising or profiling, we do not share it with data brokers, and we do not use Instagram or other platform data for any purpose other than providing ReelPulse to you.</p>
+
+<h2>5. AI features (Claude)</h2>
+<p>The AI features are optional and use your own Anthropic API key. When you use them, your browser sends the relevant content directly to Anthropic's API under your key:</p>
+<ul>
+<li><b>Ask Claude:</b> the dashboard data on screen (KPIs, daily statistics and recent posts with captions) and your question.</li>
+<li><b>Reel Doctor:</b> the screenshot you choose.</li>
+<li><b>Hook Lab and caption writer:</b> the idea or topic you type.</li>
+<li><b>Draft a reply to a comment:</b> the text of that comment.</li>
+<li><b>Draft a reply to a direct message:</b> the end of that conversation as shown on screen (about the last 600 characters), which includes the other person's messages.</li>
+<li><b>Research:</b> the public competitor statistics you ask Claude about.</li>
+</ul>
+<p>This content does not pass through ReelPulse's servers. Anthropic processes it under its own terms and <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">privacy policy</a>. AI drafts are only suggestions: nothing is posted or sent until you click to send it.</p>
+
+<h2>6. Who we share data with</h2>
+<p>We share data only with the services needed to run ReelPulse:</p>
+<ul>
+<li><b>The platforms you connect</b> (Meta for Instagram and Facebook, Google for YouTube, LinkedIn, TikTok), to read your data and publish what you ask us to publish.</li>
+<li><b>Vercel</b> (hosting, server functions and media storage) and <b>Supabase</b> (scheduled-post database), as our service providers.</li>
+<li><b>Anthropic</b>, only when you use the AI features with your own key (section 5).</li>
+<li><b>Content delivery networks</b> (cdnjs by Cloudflare and jsDelivr), which serve the charting and upload libraries and see your IP address when your browser loads them.</li>
+</ul>
+<p>We may also disclose data if required by law or a valid legal request.</p>
+<p>ReelPulse's use of YouTube data is subject to the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a> and the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Privacy Policy</a>. ReelPulse's use of information received from Google APIs adheres to the Google API Services User Data Policy, including its Limited Use requirements.</p>
+
+<h2>7. Cookies and tracking</h2>
+<p>ReelPulse does not use advertising or analytics cookies or third-party trackers. It uses your browser's local storage only to keep the data described in section 3 on your device.</p>
+
+<h2>8. How long we keep data</h2>
+<ul>
+<li><b>Browser data:</b> until you remove the account in ReelPulse or clear your browser's site data.</li>
+<li><b>Scheduled posts and uploaded media:</b> until you ask us to delete them (see <a href="/data-deletion/">Data deletion</a>). We delete them within 30 days of a verified request.</li>
+<li><b>Access tokens:</b> Instagram and Facebook tokens expire after about 60 days. You can revoke them at any time in the platform's settings, after which they stop working everywhere, including in scheduled posts.</li>
+</ul>
+
+<h2>9. Your choices and rights</h2>
+<p>You can disconnect an account, revoke ReelPulse's access in each platform's settings, and ask us to access, correct or delete the data we store on our servers. Follow the steps on our <a href="/data-deletion/">Data deletion</a> page or email us. Depending on where you live, including under India's Digital Personal Data Protection Act, 2023 and the EU/UK GDPR, you may have further rights, such as to withdraw consent or complain to a data protection authority.</p>
+
+<h2>10. Security</h2>
+<p>All traffic to ReelPulse and to the platforms' APIs uses HTTPS. The scheduled-post database has row-level security with no public access, so tokens there can only be read by our scheduling function. No method of storage or transmission is completely secure, so keep your device and browser secure, because anyone with access to your browser can use the tokens stored there.</p>
+
+<h2>11. Children</h2>
+<p>ReelPulse is a business tool and is not intended for anyone under 18. We do not knowingly collect data from children.</p>
+
+<h2>12. International transfers</h2>
+<p>Our service providers may process data in countries other than yours, including the United States and India.</p>
+
+<h2>13. Changes to this policy</h2>
+<p>If we change this policy, we will update the date at the top of this page. For significant changes we will show a notice in ReelPulse.</p>
+
+<h2>14. Contact and grievances</h2>
+<p><mark class="fill">[OPERATOR LEGAL NAME]</mark><br>
+<mark class="fill">[POSTAL ADDRESS]</mark><br>
+Email: <a href="mailto:[CONTACT EMAIL]"><mark class="fill">[CONTACT EMAIL]</mark></a></p>
+<p>For privacy questions or grievances, email us with the subject "Privacy". We aim to reply within 7 days.</p>
+</article></main>
+<footer class="legal"><a href="/">ReelPulse</a>·<a href="/privacy/">Privacy Policy</a>·<a href="/terms/">Terms of Service</a>·<a href="/data-deletion/">Data deletion</a></footer>
+</body>
+</html>

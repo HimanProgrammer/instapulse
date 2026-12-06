@@ -91,3 +91,17 @@ Planning → **🔗 Connect platforms**. Each needs a free developer app; regist
 
 These platforms auto-post while InstaPulse is open in a tab (Instagram also posts from the server when the browser is closed).
 🔎 **Research**: hashtag top/recent posts (30 hashtags per 7 days) and competitor stats via Business Discovery, with “Ask Claude how to beat them”.
+
+## Privacy Policy, Terms and Data Deletion pages
+Static pages for Meta Business Verification and App Review (shared styles in `legal.css`):
+- `/privacy/` – Privacy Policy (what data is read, stored and shared; what each permission is used for)
+- `/terms/` – Terms of Service
+- `/data-deletion/` – Data Deletion Instructions
+
+Before publishing, replace every highlighted `[BRACKETED]` value in the three files: `[OPERATOR LEGAL NAME]`, `[CONTACT EMAIL]`, `[POSTAL ADDRESS]` and `[CITY, STATE]` (courts, in `terms/`).
+In the Meta app dashboard (App settings → Basic) use:
+- Privacy Policy URL: `https://instapulse-lime.vercel.app/privacy/`
+- Terms of Service URL: `https://instapulse-lime.vercel.app/terms/`
+- User data deletion → Data deletion instructions URL: `https://instapulse-lime.vercel.app/data-deletion/`
+
+Keep the pages in step with the code: if a feature starts storing or sharing new data, update `/privacy/`.
