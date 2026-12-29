@@ -4,6 +4,7 @@
 // Env per provider: FB_APP_ID/FB_APP_SECRET, GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET,
 // LINKEDIN_CLIENT_ID/LINKEDIN_CLIENT_SECRET, TIKTOK_CLIENT_KEY/TIKTOK_CLIENT_SECRET.
 // Redirect URI to register with each provider: https://<your-domain>/api/oauth?p=<provider>
+import { fetchT, limited, newState, checkState } from '../lib/http.js';
 const P = {
   facebook: {
     id: 'FB_APP_ID', secret: 'FB_APP_SECRET', auth: 'https://www.facebook.com/v23.0/dialog/oauth',
@@ -26,7 +27,8 @@ const P = {
 };
 
 export default async function handler(req, res) {
-  const p = P[req.query.p];
+  if (limited(req, res, 'oauth', 30)) return;
+  const p = Object.hasOwn(P, req.query.p) ? P[req.query.p] : null;
   if (!p) return res.status(400).send('Unknown provider');
   const id = process.env[p.id], secret = process.env[p.secret];
   const redirect = `https://${req.headers.host}/api/oauth?p=${req.query.p}`;
@@ -34,7 +36,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') { // refresh an expiring token (YouTube 1 h, TikTok 24 h)
     try {
       const params = { [p.idParam || 'client_id']: id, client_secret: secret, grant_type: 'refresh_token', refresh_token: req.body?.refresh };
-      const r = await (await fetch(p.token, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) })).json();
+      const r = await (await fetchT(p.token, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) })).json();
       if (!r.access_token) throw new Error(r.error_description || r.error || 'Refresh failed');
       return res.json({ token: r.access_token, refresh: r.refresh_token || req.body?.refresh });
     } catch (e) { return res.status(400).json({ error: e.message }); }
@@ -48,20 +50,21 @@ export default async function handler(req, res) {
     u.searchParams.set('redirect_uri', redirect);
     u.searchParams.set('response_type', 'code');
     u.searchParams.set('scope', p.scope);
-    u.searchParams.set('state', 'ip');
+    u.searchParams.set('state', newState(res));
     for (const [k, v] of Object.entries(p.extra || {})) u.searchParams.set(k, v);
     return res.writeHead(302, { Location: u.toString() }).end();
   }
+  if (!checkState(req, res)) return back({ oauth_error: 'Login expired. Please connect again.' });
   try {
     const params = { [p.idParam || 'client_id']: id, client_secret: secret, code: req.query.code, redirect_uri: redirect, grant_type: 'authorization_code' };
     const r = p.method === 'GET'
-      ? await fetch(`${p.token}?${new URLSearchParams(params)}`)
-      : await fetch(p.token, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
+      ? await fetchT(`${p.token}?${new URLSearchParams(params)}`)
+      : await fetchT(p.token, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(params) });
     const j = await r.json();
     let token = j.access_token;
     if (!token) throw new Error(j.error_description || j.error?.message || j.error || 'Token exchange failed');
     if (req.query.p === 'facebook') { // long-lived (60 days) user token
-      const l = await (await fetch(`https://graph.facebook.com/v23.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${id}&client_secret=${secret}&fb_exchange_token=${token}`)).json();
+      const l = await (await fetchT(`https://graph.facebook.com/v23.0/oauth/access_token?grant_type=fb_exchange_token&client_id=${id}&client_secret=${secret}&fb_exchange_token=${token}`)).json();
       token = l.access_token || token;
     }
     back({ oauth_token: token, oauth_refresh: j.refresh_token || '' });

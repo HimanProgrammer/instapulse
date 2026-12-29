@@ -1,8 +1,9 @@
 // Starts Instagram Login (Instagram API with Instagram Login, Business/Creator accounts).
+import { newState } from '../../lib/http.js';
 export default function handler(req, res) {
   const { IG_APP_ID, IG_REDIRECT_URI } = process.env;
   if (!IG_APP_ID || !IG_REDIRECT_URI) {
-    const host = req.headers.host || 'your-site.vercel.app';
+    const host = String(req.headers.host || 'your-site.vercel.app').replace(/[^\w.:-]/g, '');
     res.status(503).setHeader('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Set up Instagram login</title>
 <body style="font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.6">
 <h2>Instagram login needs a one-time setup</h2>
@@ -24,5 +25,6 @@ export default function handler(req, res) {
   url.searchParams.set('response_type', 'code');
   url.searchParams.set('scope', 'instagram_business_basic,instagram_business_manage_insights,instagram_business_content_publish,instagram_business_manage_comments,instagram_business_manage_messages');
   url.searchParams.set('force_reauth', 'true'); // lets you log into a different account each time
+  url.searchParams.set('state', newState(res));
   res.writeHead(302, { Location: url.toString() }).end();
 }

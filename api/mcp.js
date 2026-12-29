@@ -3,6 +3,7 @@
 //   MCP_KEY    – a long random secret; clients connect to /api/mcp?key=MCP_KEY
 //   IG_TOKENS  – accounts as "name=TOKEN,name2=TOKEN2" (copy tokens from InstaPulse → 🔑 Copy MCP token)
 import { fetchAccount, fetchMediaInsights } from '../lib/instagram.js';
+import { limited, sameText } from '../lib/http.js';
 
 const accounts = () => Object.fromEntries((process.env.IG_TOKENS || '').split(',').map((p) => p.trim()).filter(Boolean)
   .map((p) => { const i = p.indexOf('='); return [p.slice(0, i).replace(/^@/, ''), p.slice(i + 1)]; }));
@@ -49,8 +50,9 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Headers', 'content-type, authorization, mcp-session-id, mcp-protocol-version');
   if (req.method === 'OPTIONS') return res.status(204).end();
+  if (limited(req, res, 'mcp', 120)) return;
   const key = req.query.key || (req.headers.authorization || '').replace(/^Bearer /, '');
-  if (!process.env.MCP_KEY || key !== process.env.MCP_KEY) return res.status(401).json({ error: 'Invalid or missing MCP key' });
+  if (!process.env.MCP_KEY || !sameText(key, process.env.MCP_KEY)) return res.status(401).json({ error: 'Invalid or missing MCP key' });
   if (req.method !== 'POST') return res.status(405).setHeader('Allow', 'POST').end();
 
   const msgs = Array.isArray(req.body) ? req.body : [req.body];
