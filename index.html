@@ -278,6 +278,8 @@ function forecast(){const pts=daily.slice(-30).map((d,i)=>[i,+d.followers]);cons
   ${ms?`<p>🎯 ${fmt(ms)} followers ${eta?'in ~<b>'+eta+' days</b>':'— growth is flat, focus on hooks'}</p>`:''}`}
 const _render=render;render=function(){_render();forecast()};score();
 render();
+// Every call to our own API gives up after 90 s, so a screen never hangs forever.
+const _fetch=window.fetch.bind(window);window.fetch=(u,o={})=>typeof u==='string'&&/^\/api\/(?!upload)/.test(u)&&!o.signal&&AbortSignal.timeout?_fetch(u,{...o,signal:AbortSignal.timeout(90000)}).catch(e=>{throw new Error(e.name==='TimeoutError'?'This is taking too long. Please try again.':'No connection. Please try again.')}):_fetch(u,o);
 // ---- Planner ----
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let accs=LS.get('ip_accs',[]),queue=LS.get('ip_queue',[]);
@@ -291,14 +293,14 @@ function drawP(){accList.innerHTML=accs.length?accs.map(a=>`${a.pf} · ${esc(a.n
  document.getElementById('queue').innerHTML='<tr><th>When</th><th>Account</th><th>Type</th><th>Caption</th><th>Status</th><th></th></tr>'+queue.map((q,i)=>{const st=q.done?'p':q.at<=now?'d':'s';
   return `<tr><td>${new Date(q.at).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}</td><td>${esc(q.acc)}</td><td>${q.type}</td><td>${esc(q.cap.slice(0,40))}…</td>
   <td><span class="st ${q.state==='failed'?'f':st}" title="${esc(q.err||'')}">${q.state==='publishing'?'Publishing…':q.state==='failed'?'Failed':st==='p'?(q.link?`<a style="color:#fff" href="${q.link}" target="_blank">Posted ↗</a>`:'Posted'):st==='d'?'Due':'Scheduled'}</span>${q.server?' <span class="small" title="Scheduled on the InstaPulse server — posts even if this browser is closed">☁</span>':''}${q.err?`<div class="small">${esc(q.err)}</div>`:''}</td><td><button onclick="postNow(${i})">${canAuto(q)?'Post now':'Copy'}</button> <button onclick="queue.splice(${i},1);saveP()">✕</button></td></tr>`}).join('')}
-async function uploadMedia(f){const r=await fetch('/api/upload',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+async function uploadMedia(f,A){const r=await fetch('/api/upload',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
  if(r.status===501)throw new Error('Media upload is not set up (connect a Vercel Blob store) — paste a public media URL instead.');
  const {upload}=await import('https://cdn.jsdelivr.net/npm/@vercel/blob@0.27.3/client/+esm');
- return (await upload(f.name,f,{access:'public',handleUploadUrl:'/api/upload'})).url}
+ return (await upload(f.name,f,{access:'public',handleUploadUrl:'/api/upload',clientPayload:JSON.stringify({p:A.prov||{Instagram:'instagram',Facebook:'facebook'}[A.pf],token:A.token})})).url}
 async function schedule(){const ids=[...pick.querySelectorAll('input:checked')].map(x=>x.value);const t=new Date(pWhen.value).getTime();
  if(!ids.length)return alert('Pick at least one account');if(!t)return alert('Pick a date & time');if(!pCap.value.trim())return alert('Write a caption');
  let url=pUrl.value.trim();const f=pMedia.files[0];
- if(!url&&f&&ids.some(id=>accs.find(x=>x.id===id)?.token)){try{aiNote.textContent='⏳ Uploading media…';url=await uploadMedia(f);aiNote.textContent='✔ Media uploaded'}catch(e){aiNote.textContent='';return alert(e.message)}}
+ if(!url&&f&&ids.some(id=>accs.find(x=>x.id===id)?.token)){try{aiNote.textContent='⏳ Uploading media…';url=await uploadMedia(f,accs.find(x=>x.token&&ids.includes(x.id)));aiNote.textContent='✔ Media uploaded'}catch(e){aiNote.textContent='';return alert(e.message)}}
  const stag=document.querySelector('input[name=mode]:checked').value==='stagger',g=(+gap.value||30)*6e4;
  ids.forEach((id,k)=>{const a=accs.find(x=>x.id===id);queue.push({at:t+(stag?k*g:0),accId:id,acc:a.pf+' '+a.name,type:pType.value,cap:pCap.value,media:f?.name||'',mediaUrl:url,done:false})});
  saveP();const auto=ids.filter(id=>accs.find(x=>x.id===id)?.token).length;
